@@ -70,9 +70,13 @@ The monitor parses the active stream from the ZPHS01C and exposes the following 
 
 > Note: The ZPHS01C has a pre-heat time of about 3 minutes when first powered on. During this time, readings (especially VOC/CH2O) might be unstable.
 
-## Troubleshooting / Factory Reset
+## Troubleshooting / Factory Reset (Pairing Mode)
 
-If removed from your Zigbee Coordinator, the ESP32 retains its network credentials. To factory reset and clear its Zigbee memory, erase the flash:
+If the device is removed from your Zigbee Coordinator, the ESP32 retains its network credentials and won't automatically re-pair. 
+
+To clear its Zigbee memory and **enter pairing mode**, simply **press and hold the BOOT button** (GPIO 9) on the ESP32-H2 for **5 seconds**. The device will factory reset its Zigbee configuration and reboot into pairing mode.
+
+Alternatively, you can manually erase the flash entirely using `esptool`:
 
 ```bash
 ~/.arduino15/packages/esp32/tools/esptool_py/5.2.0/esptool --port /dev/ttyACM0 erase_flash

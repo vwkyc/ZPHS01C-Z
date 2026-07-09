@@ -11,6 +11,11 @@
 #define PM25_ENDPOINT 12
 #define VOC_ENDPOINT 13
 
+// Pairing mode / Factory reset button
+#define BOOT_PIN 9
+unsigned long buttonPressStartTime = 0;
+bool buttonPressed = false;
+
 // Initialize Zigbee Sensor classes
 ZigbeeTempSensor tempSensor(TEMP_ENDPOINT);
 ZigbeeCarbonDioxideSensor co2Sensor(CO2_ENDPOINT);
@@ -49,6 +54,9 @@ void setup() {
   
   // Sensor Serial (ZPHS01C default is 9600 baud, 8N1)
   Serial1.begin(9600, SERIAL_8N1, RX_PIN, TX_PIN);
+
+  // Setup pairing button
+  pinMode(BOOT_PIN, INPUT_PULLUP);
 
   // The new ZigbeeTempSensor class handles both temperature and humidity
   tempSensor.addHumiditySensor();
@@ -103,6 +111,19 @@ void setup() {
 }
 
 void loop() {
+  // Check pairing mode button (held for 5 seconds)
+  if (digitalRead(BOOT_PIN) == LOW) {
+    if (!buttonPressed) {
+      buttonPressed = true;
+      buttonPressStartTime = millis();
+    } else if (millis() - buttonPressStartTime > 5000) {
+      Serial.println("Factory resetting Zigbee to enter pairing mode...");
+      Zigbee.factoryReset();
+    }
+  } else {
+    buttonPressed = false;
+  }
+
   // poll command every 5 seconds if no data is being received
   if (millis() - lastPoll > 5000 && millis() - lastDataReceived > 5000) {
     lastPoll = millis();
