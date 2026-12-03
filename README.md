@@ -30,10 +30,10 @@ The ZPHS01C communicates via 3.3V UART but requires a **5V power supply**. It us
 
 ## Software Setup
 
-You will need `arduino-cli` and the ESP32 Core **v3.0.0 or higher** for native Zigbee support.
+You will need `arduino-cli` and the ESP32 Core **v4.0.0 or higher** for native Zigbee support.
 
 1. Install `arduino-cli` following the [official instructions](https://arduino.github.io/arduino-cli/latest/installation/).
-2. Add the ESP32 board manager URL and install the core (v3.0.0+):
+2. Add the ESP32 board manager URL and install the core (v4.0.0+):
    ```bash
    arduino-cli config init
    arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -69,6 +69,21 @@ The monitor parses the active stream from the ZPHS01C and exposes the following 
 2. Open your Zigbee Coordinator (e.g., Home Assistant) and click "Add Device" to pair it.
 
 > Note: The ZPHS01C has a pre-heat time of about 3 minutes when first powered on. During this time, readings (especially VOC/CH2O) might be unstable.
+
+### Mapping VOC Grades in Home Assistant
+Because the ZCL Pressure cluster only sends a numeric value (`0`-`3` for the 4 Winsen VOC grades), human-readable labels cannot be sent from the ESP32 firmware directly. You can map the raw pressure entity to a clean VOC grade sensor in `configuration.yaml` (replace `sensor.zphs01c_pressure` with your entity ID):
+
+```yaml
+template:
+  - sensor:
+      - name: "Air Monitor VOC"
+        icon: mdi:air-filter
+        state: >
+          {% set grades = {0: 'Clean', 1: 'Light', 2: 'Moderate', 3: 'Heavy'} %}
+          {{ grades.get(states('sensor.zphs01c_pressure') | int(-1), 'Unknown') }}
+        availability: >
+          {{ states('sensor.zphs01c_pressure') | is_number }}
+```
 
 ## Troubleshooting / Factory Reset (Pairing Mode)
 
